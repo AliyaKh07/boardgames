@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Каталог настольных игр{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="page-header">
+        <h1>Каталог настольных игр</h1>
+        {% if user.role == "admin" %}
+            <a href="/games/create" class="btn">+ Добавить игру</a>
+        {% endif %}
+    </div>
+
+    <div id="msg-box"></div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Категория</th>
+                    <th>Издатель</th>
+                    <th>Игроки</th>
+                    <th>Время (мин)</th>
+                    <th>Рейтинг</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for game in games %}
+                <tr id="row-{{ game.id }}">
+                    <td>{{ game.id }}</td>
+                    <td><a href="/games/{{ game.id }}">{{ game.name }}</a></td>
+                    <td>{{ game.category.name }}</td>
+                    <td>{{ game.publisher.name }}</td>
+                    <td>{{ game.min_players }}–{{ game.max_players }}</td>
+                    <td>{{ game.play_time }}</td>
+                    <td>{{ game.rating }}</td>
+                    <td class="actions">
+                        {% if user.role in ["moderator", "admin"] %}
+                            <a href="/games/{{ game.id }}/edit" class="btn btn-secondary btn-sm">Изм.</a>
+                        {% endif %}
+                        {% if user.role == "admin" %}
+                            <button
+                                type="button"
+                                class="btn btn-danger btn-sm"
+                                onclick="deleteGame({{ game.id }}, '{{ game.name|e }}')"
+                            >Удалить</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="muted">Игр пока нет.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if user.role == "admin" %}
+<script>
+async function deleteGame(id, name) {
+    if (!confirm(`Удалить игру «${name}»?`)) return;
+    const msgBox = document.getElementById("msg-box");
+    const resp = await fetch(`/api/games/${id}`, { method: "DELETE" });
+    if (resp.ok) {
+        const row = document.getElementById(`row-${id}`);
+        if (row) row.remove();
+        msgBox.innerHTML = `<div class="alert alert-ok">Игра «${name}» удалена.</div>`;
+    } else {
+        const data = await resp.json().catch(() => ({}));
+        msgBox.innerHTML = `<div class="alert alert-err">${data.detail || "Ошибка при удалении"}</div>`;
+    }
+}
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Редактирование{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    {% if game %}
+        <div class="page-header">
+            <h1>Редактировать: {{ game.name }}</h1>
+            <a href="/games/{{ game.id }}" class="btn btn-secondary">К карточке</a>
+        </div>
+
+        {% if request.query_params.get("msg") == "saved" %}
+            <div class="alert alert-ok">Изменения сохранены.</div>
+        {% endif %}
+
+        <form method="post" action="/games/{{ game.id }}/edit" class="form-grid">
+            <div>
+                <label for="name">Название</label>
+                <input id="name" type="text" name="name" value="{{ game.name }}" required>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label for="category_id">Категория</label>
+                    <select id="category_id" name="category_id" required>
+                        {% for c in categories %}
+                            <option value="{{ c.id }}" {% if c.id == game.category_id %}selected{% endif %}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="publisher_id">Издатель</label>
+                    <select id="publisher_id" name="publisher_id" required>
+                        {% for p in publishers %}
+                            <option value="{{ p.id }}" {% if p.id == game.publisher_id %}selected{% endif %}>{{ p.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label for="min_players">Мин. игроков</label>
+                    <input id="min_players" type="number" name="min_players" min="1" max="20" value="{{ game.min_players }}" required>
+                </div>
+                <div>
+                    <label for="max_players">Макс. игроков</label>
+                    <input id="max_players" type="number" name="max_players" min="1" max="20" value="{{ game.max_players }}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label for="play_time">Время партии (мин)</label>
+                    <input id="play_time" type="number" name="play_time" min="5" max="1000" value="{{ game.play_time }}" required>
+                </div>
+                <div>
+                    <label for="rating">Рейтинг (0–10)</label>
+                    <input id="rating" type="number" name="rating" min="0" max="10" step="0.1" value="{{ game.rating }}" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn">Сохранить изменения</button>
+        </form>
+    {% else %}
+        <h1>Игра не найдена</h1>
+        <a href="/games" class="btn">К списку</a>
+    {% endif %}
+</div>
+{% endblock %}

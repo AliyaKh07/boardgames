@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ game.name if game else "Не найдено" }}{% endblock %}
+{% block content %}
+<div class="card">
+    {% if game %}
+        <div class="page-header">
+            <h1>{{ game.name }}</h1>
+            <div class="actions">
+                {% if user.role in ["moderator", "admin"] %}
+                    <a href="/games/{{ game.id }}/edit" class="btn">Редактировать</a>
+                {% endif %}
+                <a href="/games" class="btn btn-secondary">К списку</a>
+            </div>
+        </div>
+
+        <div class="detail-list">
+            <div class="detail-label">Категория</div>
+            <div>{{ game.category.name }}</div>
+
+            <div class="detail-label">Издатель</div>
+            <div>{{ game.publisher.name }} ({{ game.publisher.country }})</div>
+
+            <div class="detail-label">Количество игроков</div>
+            <div>{{ game.min_players }}–{{ game.max_players }}</div>
+
+            <div class="detail-label">Время партии</div>
+            <div>{{ game.play_time }} мин</div>
+
+            <div class="detail-label">Рейтинг</div>
+            <div>{{ game.rating }} / 10</div>
+
+            <div class="detail-label">Последнее изменение</div>
+            <div>{{ game.updated_by.username if game.updated_by else "—" }}</div>
+        </div>
+    {% else %}
+        <h1>Игра не найдена</h1>
+        <p class="muted" style="margin: 12px 0;">Записи с таким ID нет в базе.</p>
+        <a href="/games" class="btn">Вернуться к каталогу</a>
+    {% endif %}
+</div>
+{% endblock %}

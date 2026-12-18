@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="card card-narrow">
+    <h1>Вход</h1>
+
+    {% if error == "wrong" %}
+        <div class="alert alert-err">Неверный логин или пароль.</div>
+    {% endif %}
+    {% if msg == "registered" %}
+        <div class="alert alert-ok">Регистрация прошла успешно! Теперь войдите.</div>
+    {% endif %}
+
+    <form method="post" action="/api/login" class="form-grid" style="margin-top: 14px;">
+        <div>
+            <label for="username">Логин</label>
+            <input id="username" type="text" name="username" required>
+        </div>
+        <div>
+            <label for="password">Пароль</label>
+            <input id="password" type="password" name="password" required>
+        </div>
+        <button type="submit" class="btn">Войти</button>
+    </form>
+
+    <p class="muted" style="margin-top: 14px;">
+        Нет аккаунта? <a href="/register">Зарегистрироваться</a>
+    </p>
+</div>
+{% endblock %}

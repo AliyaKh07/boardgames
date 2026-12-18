@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Импорт CSV (ETL){% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Импорт настольных игр из CSV</h1>
+
+    {% if msg == "uploaded" %}
+        <div class="alert alert-ok">Файл успешно загружен.</div>
+    {% elif msg == "finished" %}
+        <div class="alert alert-ok">ETL завершён (запуск #{{ last_run_id }}).</div>
+    {% elif msg == "failed" %}
+        <div class="alert alert-err">ETL завершился с ошибкой (запуск #{{ last_run_id }}).</div>
+    {% endif %}
+
+    {% if error == "nofile" %}
+        <div class="alert alert-err">Файл не выбран.</div>
+    {% elif error == "notcsv" %}
+        <div class="alert alert-err">Нужен файл с расширением .csv.</div>
+    {% elif error == "big" %}
+        <div class="alert alert-err">Файл слишком большой (лимит 2 МБ).</div>
+    {% endif %}
+
+    <div class="form-row" style="margin-top: 16px;">
+        <form method="post" action="/etl/upload" enctype="multipart/form-data" class="form-grid">
+            <h2>1. Загрузить CSV</h2>
+            <input type="file" name="file" accept=".csv" required>
+            <button type="submit" class="btn">Загрузить файл</button>
+        </form>
+
+        <form method="post" action="/etl/run" class="form-grid">
+            <h2>2. Запустить ETL</h2>
+            <select name="source">
+                {% for src in sources %}
+                    <option value="{{ src }}">{{ src }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn">Запустить импорт</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <h2>История запусков</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Файл</th>
+                    <th>Статус</th>
+                    <th>Всего строк</th>
+                    <th>Отброшено</th>
+                    <th>Ошибка</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for run in runs %}
+                <tr>
+                    <td>{{ run.id }}</td>
+                    <td>{{ run.source_filename }}</td>
+                    <td>{{ run.status }}</td>
+                    <td>{{ run.rows_extracted }}</td>
+                    <td>{{ run.rows_rejected }}</td>
+                    <td class="muted">{{ run.error or "—" }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="muted">Запусков пока не было.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

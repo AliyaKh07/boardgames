@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Доступ запрещён{% endblock %}
+{% block content %}
+<div class="card card-narrow">
+    <h1>403 — Доступ запрещён</h1>
+    <p class="muted" style="margin: 12px 0;">
+        У вас недостаточно прав для просмотра этой страницы.
+        {% if needed_role %}
+            Требуется роль: <strong>{{ needed_role }}</strong>.
+        {% endif %}
+    </p>
+    <a href="/games" class="btn">Вернуться к каталогу</a>
+</div>
+{% endblock %}

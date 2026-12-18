@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Настольные игры{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <a href="/games" class="brand">Каталог настольных игр</a>
+
+        {% if user %}
+        <nav class="nav">
+            <a href="/games">Игры</a>
+            <a href="/stat">Статистика</a>
+            {% if user.role == "admin" %}
+                <a href="/games/create">Добавить игру</a>
+                <a href="/etl">Импорт CSV</a>
+            {% endif %}
+            <span class="user-badge">{{ user.username }} ({{ user.role }})</span>
+            <form method="post" action="/api/logout">
+                <button type="submit" class="btn btn-secondary btn-sm">Выйти</button>
+            </form>
+        </nav>
+        {% endif %}
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

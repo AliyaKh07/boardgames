@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<div class="card card-narrow">
+    <h1>Регистрация</h1>
+
+    {% if error == "short" %}
+        <div class="alert alert-err">Логин должен быть от 3 символов, пароль — от 4.</div>
+    {% elif error == "exists" %}
+        <div class="alert alert-err">Пользователь с таким логином уже существует.</div>
+    {% endif %}
+
+    <form method="post" action="/api/register" class="form-grid" style="margin-top: 14px;">
+        <div>
+            <label for="username">Логин</label>
+            <input id="username" type="text" name="username" minlength="3" required>
+        </div>
+        <div>
+            <label for="password">Пароль</label>
+            <input id="password" type="password" name="password" minlength="4" required>
+        </div>
+        <button type="submit" class="btn">Создать аккаунт</button>
+    </form>
+
+    <p class="muted" style="margin-top: 14px;">
+        Уже есть аккаунт? <a href="/login">Войти</a>
+    </p>
+</div>
+{% endblock %}
